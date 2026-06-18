@@ -3,6 +3,7 @@ using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using System.Windows.Input;
 using RoutePilot.Core.Models;
+using RoutePilot.Core.Services;
 
 namespace RoutePilot.Core.ViewModels;
 
@@ -47,12 +48,48 @@ public sealed class MainViewModel : INotifyPropertyChanged
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
+    public void SetStatus(string statusText)
+    {
+        StatusText = statusText;
+        OnPropertyChanged(nameof(StatusText));
+    }
+
+    public async Task LoadAsync(string configPath)
+    {
+        var loaded = await ConfigStore.LoadAsync(configPath, CancellationToken.None);
+        var loadedNodes = loaded.Nodes ?? [];
+        var loadedManagedRoutes = loaded.ManagedRoutes ?? [];
+
+        Config.CampusInterfaceAlias = loaded.CampusInterfaceAlias;
+        Config.CampusInterfaceIndex = loaded.CampusInterfaceIndex;
+        Config.HotspotInterfaceAlias = loaded.HotspotInterfaceAlias;
+        Config.HotspotInterfaceIndex = loaded.HotspotInterfaceIndex;
+        Config.CampusMetric = loaded.CampusMetric;
+        Config.HotspotMetric = loaded.HotspotMetric;
+        Config.StoreMode = loaded.StoreMode;
+        Config.DnsRefreshSeconds = loaded.DnsRefreshSeconds;
+        Config.SupervisorIntervalSeconds = loaded.SupervisorIntervalSeconds;
+        Config.RestoreOnGatewayChange = loaded.RestoreOnGatewayChange;
+        Config.RestoreOnRouteLoss = loaded.RestoreOnRouteLoss;
+        Config.Nodes.Clear();
+        Config.Nodes.AddRange(loadedNodes);
+        Nodes.Clear();
+        foreach (var node in loadedNodes)
+        {
+            Nodes.Add(node);
+        }
+
+        Config.ManagedRoutes.Clear();
+        Config.ManagedRoutes.AddRange(loadedManagedRoutes);
+        SelectedNode = null;
+        OnPropertyChanged(nameof(Config));
+    }
+
     private void AddNode()
     {
         if (string.IsNullOrWhiteSpace(NewNodeName) || string.IsNullOrWhiteSpace(NewNodeHost))
         {
-            StatusText = "Node name and host are required.";
-            OnPropertyChanged(nameof(StatusText));
+            SetStatus("Node name and host are required.");
             return;
         }
 
@@ -60,8 +97,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
         var node = NodeConfig.Create(NewNodeName.Trim(), NewNodeHost.Trim(), port);
         Nodes.Add(node);
         Config.Nodes.Add(node);
-        StatusText = $"Added node {NewNodeName.Trim()}.";
-        OnPropertyChanged(nameof(StatusText));
+        SetStatus($"Added node {NewNodeName.Trim()}.");
         OnPropertyChanged(nameof(Config));
     }
 

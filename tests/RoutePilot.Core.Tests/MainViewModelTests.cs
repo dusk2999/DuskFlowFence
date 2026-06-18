@@ -1,4 +1,6 @@
 using System.Collections.Specialized;
+using RoutePilot.Core.Models;
+using RoutePilot.Core.Services;
 using RoutePilot.Core.ViewModels;
 
 namespace RoutePilot.Core.Tests;
@@ -77,6 +79,85 @@ public sealed class MainViewModelTests
         CollectionAssert.AreEqual(
             new[] { NotifyCollectionChangedAction.Add, NotifyCollectionChangedAction.Remove },
             actions);
+    }
+
+    [TestMethod]
+    public void SetStatus_UpdatesStatusTextAndRaisesPropertyChanged()
+    {
+        var viewModel = new MainViewModel();
+        string? changedPropertyName = null;
+        viewModel.PropertyChanged += (_, args) => changedPropertyName = args.PropertyName;
+
+        viewModel.SetStatus("Could not save configuration.");
+
+        Assert.AreEqual("Could not save configuration.", viewModel.StatusText);
+        Assert.AreEqual(nameof(MainViewModel.StatusText), changedPropertyName);
+    }
+
+    [TestMethod]
+    public async Task LoadAsync_HydratesConfigAndObservableNodes()
+    {
+        var directory = Path.Combine(Path.GetTempPath(), $"routepilot-{Guid.NewGuid():N}");
+        var path = Path.Combine(directory, "config.json");
+        var node = NodeConfig.Create("loaded", "proxy.example", 443);
+        var route = new ManagedRouteRecord(
+            node.Id,
+            "203.0.113.10/32",
+            12,
+            "192.168.137.1",
+            RouteStoreMode.PersistentStore,
+            DateTimeOffset.Parse("2026-06-18T00:00:00Z"));
+        var savedConfig = new RoutePilotConfig
+        {
+            CampusInterfaceAlias = "Ethernet",
+            CampusInterfaceIndex = 3,
+            HotspotInterfaceAlias = "Wi-Fi",
+            HotspotInterfaceIndex = 12,
+            CampusMetric = 15,
+            HotspotMetric = 95,
+            StoreMode = RouteStoreMode.PersistentStore,
+            DnsRefreshSeconds = 120,
+            SupervisorIntervalSeconds = 42,
+            RestoreOnGatewayChange = false,
+            RestoreOnRouteLoss = false,
+            Nodes = [node],
+            ManagedRoutes = [route]
+        };
+        var viewModel = CreateViewModelWithNode();
+        viewModel.SelectedNode = viewModel.Nodes[0];
+
+        try
+        {
+            await ConfigStore.SaveAsync(path, savedConfig, CancellationToken.None);
+
+            await viewModel.LoadAsync(path);
+
+            Assert.AreEqual("Ethernet", viewModel.Config.CampusInterfaceAlias);
+            Assert.AreEqual(3, viewModel.Config.CampusInterfaceIndex);
+            Assert.AreEqual("Wi-Fi", viewModel.Config.HotspotInterfaceAlias);
+            Assert.AreEqual(12, viewModel.Config.HotspotInterfaceIndex);
+            Assert.AreEqual(15, viewModel.Config.CampusMetric);
+            Assert.AreEqual(95, viewModel.Config.HotspotMetric);
+            Assert.AreEqual(RouteStoreMode.PersistentStore, viewModel.Config.StoreMode);
+            Assert.AreEqual(120, viewModel.Config.DnsRefreshSeconds);
+            Assert.AreEqual(42, viewModel.Config.SupervisorIntervalSeconds);
+            Assert.IsFalse(viewModel.Config.RestoreOnGatewayChange);
+            Assert.IsFalse(viewModel.Config.RestoreOnRouteLoss);
+            Assert.HasCount(1, viewModel.Config.Nodes);
+            Assert.HasCount(1, viewModel.Nodes);
+            Assert.AreSame(viewModel.Config.Nodes[0], viewModel.Nodes[0]);
+            Assert.AreEqual("loaded", viewModel.Nodes[0].Name);
+            Assert.HasCount(1, viewModel.Config.ManagedRoutes);
+            Assert.AreEqual("203.0.113.10/32", viewModel.Config.ManagedRoutes[0].DestinationPrefix);
+            Assert.IsNull(viewModel.SelectedNode);
+        }
+        finally
+        {
+            if (Directory.Exists(directory))
+            {
+                Directory.Delete(directory, recursive: true);
+            }
+        }
     }
 
     private static MainViewModel CreateViewModelWithNode()
