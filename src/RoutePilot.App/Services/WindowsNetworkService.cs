@@ -3,7 +3,7 @@ using RoutePilot.Core.Services;
 
 namespace RoutePilot.App.Services;
 
-public sealed class WindowsNetworkService
+public sealed class WindowsNetworkService : IRouteCommandExecutor
 {
     private readonly PowerShellRunner _runner;
 
