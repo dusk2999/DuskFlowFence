@@ -1,8 +1,13 @@
 bin/
 obj/
 .vs/
+.idea/
+.vscode/
 .worktrees/
 worktrees/
 TestResults/
+artifacts/
+*.binlog
+*.trx
 *.user
 *.suo

@@ -1,0 +1,17 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\DuskFlowFence.Domain\DuskFlowFence.Domain.csproj" />
+    <ProjectReference Include="..\DuskFlowFence.Network.Abstractions\DuskFlowFence.Network.Abstractions.csproj" />
+    <ProjectReference Include="..\DuskFlowFence.Network.Windows\DuskFlowFence.Network.Windows.csproj" />
+    <ProjectReference Include="..\DuskFlowFence.V2rayN.Abstractions\DuskFlowFence.V2rayN.Abstractions.csproj" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+</Project>
