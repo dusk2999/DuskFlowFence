@@ -1,0 +1,58 @@
+<Window x:Class="DuskFlowFence.App.MobileOutageWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="手机出口不可用"
+        Width="520"
+        SizeToContent="Height"
+        ResizeMode="NoResize"
+        ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner">
+    <Grid Margin="26">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <StackPanel>
+            <TextBlock FontSize="22"
+                       FontWeight="SemiBold"
+                       Text="敏感流量已经阻断" />
+            <TextBlock Margin="0,10,0,0"
+                       FontSize="14"
+                       Text="手机出口不可用。DuskFlowFence 已先阻断代理、代理节点连接、外部 DNS 与 IPv6；无人处理时将无限期保持阻断。"
+                       TextWrapping="Wrap" />
+            <Border Margin="0,18,0,0"
+                    Padding="13"
+                    Background="{DynamicResource DffDangerSoftBrush}"
+                    BorderBrush="{DynamicResource DffDangerBrush}"
+                    BorderThickness="1"
+                    CornerRadius="8">
+                <TextBlock Text="允许校园出口会让校园网络可能观察到代理节点连接、外部 DNS 和 IPv6 活动。该授权只对本次断联有效。"
+                           TextWrapping="Wrap" />
+            </Border>
+        </StackPanel>
+        <TextBlock Grid.Row="1"
+                   Margin="0,18,0,0"
+                   Foreground="{DynamicResource DffMutedTextBrush}"
+                   Text="关闭此窗口等同于“继续阻断”。"
+                   TextWrapping="Wrap" />
+        <StackPanel Grid.Row="2"
+                    Margin="0,24,0,0"
+                    HorizontalAlignment="Right"
+                    Orientation="Horizontal">
+            <Button Margin="0,0,8,0"
+                    Click="OnNetworkSettings"
+                    Content="打开网络设置"
+                    Style="{StaticResource DffButton}" />
+            <Button Margin="0,0,8,0"
+                    IsCancel="True"
+                    Click="OnContinueBlocking"
+                    Content="继续阻断"
+                    Style="{StaticResource DffButton}" />
+            <Button IsDefault="True"
+                    Click="OnAllowCampus"
+                    Content="本次允许走校园网"
+                    Style="{StaticResource DffDangerButton}" />
+        </StackPanel>
+    </Grid>
+</Window>

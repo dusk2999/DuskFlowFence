@@ -4,19 +4,26 @@
     <TargetFramework>net10.0-windows</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <UserSecretsId>dotnet-DuskFlowFence.Service-bc4ebc78-b765-47fa-9950-bf0f5a2a7e0d</UserSecretsId>
     <NoDefaultLaunchSettingsFile>True</NoDefaultLaunchSettingsFile>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.8" />
-    <PackageReference Include="Microsoft.Extensions.Hosting.WindowsServices" Version="10.0.8" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.9" />
+    <PackageReference Include="Microsoft.Extensions.Hosting.WindowsServices" Version="10.0.9" />
+    <PackageReference Include="Microsoft.Win32.SystemEvents" Version="10.0.9" />
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\DuskFlowFence.Configuration\DuskFlowFence.Configuration.csproj" />
     <ProjectReference Include="..\DuskFlowFence.Domain\DuskFlowFence.Domain.csproj" />
+    <ProjectReference Include="..\DuskFlowFence.DirectRelay\DuskFlowFence.DirectRelay.csproj" />
+    <ProjectReference Include="..\DuskFlowFence.DnsBroker\DuskFlowFence.DnsBroker.csproj" />
+    <ProjectReference Include="..\DuskFlowFence.Ipc\DuskFlowFence.Ipc.csproj" />
     <ProjectReference Include="..\DuskFlowFence.Network.Abstractions\DuskFlowFence.Network.Abstractions.csproj" />
     <ProjectReference Include="..\DuskFlowFence.Network.Windows\DuskFlowFence.Network.Windows.csproj" />
+    <ProjectReference Include="..\DuskFlowFence.Recovery\DuskFlowFence.Recovery.csproj" />
+    <ProjectReference Include="..\DuskFlowFence.Recovery.Windows\DuskFlowFence.Recovery.Windows.csproj" />
     <ProjectReference Include="..\DuskFlowFence.V2rayN.Abstractions\DuskFlowFence.V2rayN.Abstractions.csproj" />
     <ProjectReference Include="..\DuskFlowFence.V2rayN.V7\DuskFlowFence.V2rayN.V7.csproj" />
   </ItemGroup>

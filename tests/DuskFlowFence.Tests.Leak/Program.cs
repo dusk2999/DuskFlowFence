@@ -1,2 +1,3 @@
-Console.Error.WriteLine("DuskFlowFence 泄漏测试工具尚未实现。");
-return 2;
+using DuskFlowFence.Tests.Leak;
+
+return await LeakTestApplication.RunAsync(args).ConfigureAwait(false);

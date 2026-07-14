@@ -1,14 +1,20 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="10.0.9" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\DuskFlowFence.Domain\DuskFlowFence.Domain.csproj" />
     <ProjectReference Include="..\DuskFlowFence.Network.Abstractions\DuskFlowFence.Network.Abstractions.csproj" />
+    <ProjectReference Include="..\DuskFlowFence.Recovery\DuskFlowFence.Recovery.csproj" />
   </ItemGroup>
 
   <PropertyGroup>
     <TargetFramework>net10.0-windows</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
 
 </Project>

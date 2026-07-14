@@ -1,7 +1,10 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
+    <ProjectReference Include="..\DuskFlowFence.App.Core\DuskFlowFence.App.Core.csproj" />
+    <ProjectReference Include="..\DuskFlowFence.Configuration\DuskFlowFence.Configuration.csproj" />
     <ProjectReference Include="..\DuskFlowFence.Domain\DuskFlowFence.Domain.csproj" />
+    <ProjectReference Include="..\DuskFlowFence.Ipc\DuskFlowFence.Ipc.csproj" />
     <ProjectReference Include="..\DuskFlowFence.Update\DuskFlowFence.Update.csproj" />
   </ItemGroup>
 
@@ -11,6 +14,33 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
+
+  <ItemGroup Condition="'$(DuskFlowFenceReleaseBuild)' == 'true' and '$(DuskFlowFenceRepositoryOwner)' != '' and '$(DuskFlowFenceRepositoryName)' != '' and '$(DuskFlowFenceWindowsX64AssetName)' != '' and '$(DuskFlowFenceUpdateSignerSpkiSha256)' != ''">
+    <AssemblyMetadata Include="DuskFlowFence.UpdateEnabled" Value="true" />
+    <AssemblyMetadata Include="DuskFlowFence.RepositoryOwner" Value="$(DuskFlowFenceRepositoryOwner)" />
+    <AssemblyMetadata Include="DuskFlowFence.RepositoryName" Value="$(DuskFlowFenceRepositoryName)" />
+    <AssemblyMetadata Include="DuskFlowFence.WindowsX64AssetName" Value="$(DuskFlowFenceWindowsX64AssetName)" />
+    <AssemblyMetadata Include="DuskFlowFence.UpdateSignerSpkiSha256" Value="$(DuskFlowFenceUpdateSignerSpkiSha256)" />
+  </ItemGroup>
+
+  <Target Name="ValidateDuskFlowFenceReleaseFeedMetadata" BeforeTargets="CoreCompile"
+          Condition="'$(DuskFlowFenceReleaseBuild)' == 'true' or '$(DuskFlowFenceRepositoryOwner)' != '' or '$(DuskFlowFenceRepositoryName)' != '' or '$(DuskFlowFenceWindowsX64AssetName)' != '' or '$(DuskFlowFenceUpdateSignerSpkiSha256)' != ''">
+    <Error Condition="'$(DuskFlowFenceReleaseBuild)' != 'true'"
+           Text="DuskFlowFence update metadata is permitted only in an explicit formal release build." />
+    <Error Condition="'$(DuskFlowFenceRepositoryOwner)' == '' or '$(DuskFlowFenceRepositoryName)' == '' or '$(DuskFlowFenceWindowsX64AssetName)' == '' or '$(DuskFlowFenceUpdateSignerSpkiSha256)' == ''"
+           Text="A formal DuskFlowFence update build must specify repository owner, repository name, Windows x64 asset name, and the SHA-256 signer SPKI pin together." />
+    <Error Condition="'$(DuskFlowFenceWindowsX64AssetName)' != 'DuskFlowFence-Setup-x64.exe'"
+           Text="The Windows x64 update asset must be named DuskFlowFence-Setup-x64.exe." />
+    <Error Condition="!$([System.Text.RegularExpressions.Regex]::IsMatch('$(DuskFlowFenceUpdateSignerSpkiSha256)', '^[A-Fa-f0-9]{64}$'))"
+           Text="DuskFlowFenceUpdateSignerSpkiSha256 must contain exactly 64 hexadecimal characters." />
+  </Target>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="DuskFlowFence.Tests.Unit" />
+  </ItemGroup>
 
 </Project>

@@ -1,0 +1,48 @@
+<Window x:Class="DuskFlowFence.App.CampusRiskConfirmationWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="确认本次校园授权"
+        Width="540"
+        SizeToContent="Height"
+        ResizeMode="NoResize"
+        ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner">
+    <Grid Margin="26">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <StackPanel>
+            <TextBlock FontSize="21"
+                       FontWeight="SemiBold"
+                       Foreground="{DynamicResource DffDangerBrush}"
+                       Text="这是高风险临时授权" />
+            <TextBlock Margin="0,12,0,0"
+                       FontSize="14"
+                       Text="确认后，本次手机断联期间的代理流量、与代理节点建立的连接、外部加密 DNS 和 IPv6 才可以走校园出口。校园网络可能观察这些网络活动。手机出口恢复后，授权会自动撤销。"
+                       TextWrapping="Wrap" />
+        </StackPanel>
+        <CheckBox x:Name="RiskAcknowledgement"
+                  Grid.Row="1"
+                  Margin="0,20,0,0"
+                  Checked="OnAcknowledgementChanged"
+                  Unchecked="OnAcknowledgementChanged"
+                  Content="我理解校园网络可能观察代理节点连接、外部 DNS 与 IPv6 活动。" />
+        <StackPanel Grid.Row="2"
+                    Margin="0,24,0,0"
+                    HorizontalAlignment="Right"
+                    Orientation="Horizontal">
+            <Button Margin="0,0,8,0"
+                    IsCancel="True"
+                    Content="取消并继续阻断"
+                    Style="{StaticResource DffButton}" />
+            <Button x:Name="ConfirmButton"
+                    IsDefault="True"
+                    IsEnabled="False"
+                    Click="OnConfirm"
+                    Content="确认本次授权"
+                    Style="{StaticResource DffDangerButton}" />
+        </StackPanel>
+    </Grid>
+</Window>

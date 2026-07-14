@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\DuskFlowFence.Network.Abstractions\DuskFlowFence.Network.Abstractions.csproj" />
+    <ProjectReference Include="..\DuskFlowFence.Recovery\DuskFlowFence.Recovery.csproj" />
+  </ItemGroup>
+</Project>

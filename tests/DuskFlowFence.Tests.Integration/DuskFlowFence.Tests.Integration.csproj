@@ -8,7 +8,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="MSTest" Version="4.0.2" />
+    <PackageReference Include="MSTest" Version="4.3.2" />
   </ItemGroup>
 
   <ItemGroup>
@@ -16,9 +16,20 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Compile Remove="CoreShim\FakeCore\**\*.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\DuskFlowFence.CoreShim\DuskFlowFence.CoreShim.csproj" />
+    <ProjectReference Include="..\..\src\DuskFlowFence.DnsBroker\DuskFlowFence.DnsBroker.csproj" />
+    <ProjectReference Include="..\..\src\DuskFlowFence.DirectRelay\DuskFlowFence.DirectRelay.csproj" />
     <ProjectReference Include="..\..\src\DuskFlowFence.Domain\DuskFlowFence.Domain.csproj" />
+    <ProjectReference Include="..\..\src\DuskFlowFence.LeakTesting\DuskFlowFence.LeakTesting.csproj" />
+    <ProjectReference Include="..\..\src\DuskFlowFence.Maintenance\DuskFlowFence.Maintenance.csproj" />
     <ProjectReference Include="..\..\src\DuskFlowFence.Network.Windows\DuskFlowFence.Network.Windows.csproj" />
+    <ProjectReference Include="..\..\src\DuskFlowFence.Service\DuskFlowFence.Service.csproj" />
     <ProjectReference Include="..\..\src\DuskFlowFence.V2rayN.V7\DuskFlowFence.V2rayN.V7.csproj" />
+    <ProjectReference Include="CoreShim\FakeCore\DuskFlowFence.FakeCore.csproj" />
   </ItemGroup>
 
 </Project>

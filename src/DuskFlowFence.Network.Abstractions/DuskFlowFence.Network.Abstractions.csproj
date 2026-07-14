@@ -2,6 +2,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\DuskFlowFence.Domain\DuskFlowFence.Domain.csproj" />
+    <ProjectReference Include="..\DuskFlowFence.Recovery\DuskFlowFence.Recovery.csproj" />
   </ItemGroup>
 
   <PropertyGroup>

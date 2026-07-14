@@ -1,0 +1,3 @@
+这是 DuskFlowFence 的本地验证构建，不是正式发布包。
+
+该构建未写入 GitHub 更新源，应用内更新检查处于禁用状态。安装器未经 Authenticode 签名，仅用于本地构建和安装流程验证，不应上传到 GitHub Releases 或分发给用户。

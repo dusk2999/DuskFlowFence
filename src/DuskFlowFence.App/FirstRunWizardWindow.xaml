@@ -1,0 +1,293 @@
+<Window x:Class="DuskFlowFence.App.FirstRunWizardWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="DuskFlowFence 首次设置"
+        Width="900"
+        Height="690"
+        MinWidth="820"
+        MinHeight="620"
+        ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner"
+        Closed="OnClosed">
+    <DockPanel>
+        <Border DockPanel.Dock="Top"
+                Padding="26,20"
+                Background="{DynamicResource DffCardBrush}"
+                BorderBrush="{DynamicResource DffBorderBrush}"
+                BorderThickness="0,0,0,1">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                    <TextBlock FontSize="24" FontWeight="SemiBold" Text="首次设置与泄漏自检" />
+                    <TextBlock Margin="0,4,0,0"
+                               Foreground="{DynamicResource DffMutedTextBrush}"
+                               Text="只有全部关键项由后台服务签名确认通过，才允许启动保护。" />
+                </StackPanel>
+                <TextBlock Grid.Column="1"
+                           VerticalAlignment="Center"
+                           Foreground="{DynamicResource DffMutedTextBrush}"
+                           Text="Windows 11 x64 · v2rayN TUN" />
+            </Grid>
+        </Border>
+
+        <Border DockPanel.Dock="Bottom"
+                Padding="18,12"
+                Background="{DynamicResource DffCardBrush}"
+                BorderBrush="{DynamicResource DffBorderBrush}"
+                BorderThickness="0,1,0,0">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock x:Name="WizardStatusText"
+                           VerticalAlignment="Center"
+                           Foreground="{DynamicResource DffMutedTextBrush}"
+                           Text="请按顺序完成设置。" />
+                <StackPanel Grid.Column="1" Orientation="Horizontal">
+                    <Button Margin="0,0,8,0"
+                            IsCancel="True"
+                            Content="稍后继续"
+                            Style="{StaticResource DffButton}" />
+                    <Button x:Name="FinishButton"
+                            IsDefault="True"
+                            IsEnabled="False"
+                            Click="OnFinishClicked"
+                            Content="完成并启动保护"
+                            Style="{StaticResource DffPrimaryButton}" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <TabControl x:Name="WizardTabs" Margin="20">
+            <TabItem Header="1 说明与风险">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="22" MaxWidth="720" HorizontalAlignment="Left">
+                        <TextBlock FontSize="21" FontWeight="SemiBold" Text="先明确保护边界" />
+                        <TextBlock Margin="0,12,0,0"
+                                   FontSize="14"
+                                   Text="DuskFlowFence 只在检测到校园出口时自动启用保护。v2rayN 判定为直连的 IPv4 公网流量可以走校园；代理流量、代理节点连接、外部 DNS 与 IPv6 必须走手机出口。"
+                                   TextWrapping="Wrap" />
+                        <Border Margin="0,18,0,0"
+                                Padding="15"
+                                Background="{DynamicResource DffDangerSoftBrush}"
+                                BorderBrush="{DynamicResource DffDangerBrush}"
+                                BorderThickness="1"
+                                CornerRadius="8">
+                            <TextBlock Text="手机出口丢失时会先阻断敏感流量，再询问是否仅对本次断联临时允许校园出口。退出应用会撤销保护并恢复启动前网络；恢复后，仍运行的 v2rayN 可能按 Windows 原路由使用校园网。"
+                                       TextWrapping="Wrap" />
+                        </Border>
+                        <CheckBox x:Name="RiskReadCheck"
+                                  Margin="0,20,0,0"
+                                  Checked="OnReadinessInputChanged"
+                                  Unchecked="OnReadinessInputChanged"
+                                  Content="我已阅读并理解上述出口规则、断联阻断和退出恢复风险。" />
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <TabItem Header="2 v2rayN 与服务">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="22">
+                        <TextBlock Style="{StaticResource DffLabel}" Text="v2rayN.exe 路径（可自动读取，也可手动选择）" />
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBox x:Name="WizardV2rayNPathText" />
+                            <Button Grid.Column="1"
+                                    Margin="8,0,0,0"
+                                    Click="OnBrowseV2rayN"
+                                    Content="选择…"
+                                    Style="{StaticResource DffButton}" />
+                        </Grid>
+                        <WrapPanel Margin="0,16,0,0">
+                            <Button Margin="0,0,8,8"
+                                    Click="OnRefreshClicked"
+                                    Content="连接服务并重新检测"
+                                    Style="{StaticResource DffPrimaryButton}" />
+                        </WrapPanel>
+                        <Border Margin="0,16,0,0" Style="{StaticResource DffCard}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock Style="{StaticResource DffLabel}" Text="后台服务" />
+                                    <TextBlock x:Name="WizardServiceStateText" Style="{StaticResource DffValue}" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="1">
+                                    <TextBlock Style="{StaticResource DffLabel}" Text="v2rayN" />
+                                    <TextBlock x:Name="WizardV2rayNStateText" Style="{StaticResource DffValue}" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock Style="{StaticResource DffLabel}" Text="TUN / 核心" />
+                                    <TextBlock x:Name="WizardTunStateText" Style="{StaticResource DffValue}" />
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <TabItem Header="3 校园与手机出口">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="22">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="16" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource DffLabel}" Text="校园检测地址" />
+                                <TextBox x:Name="WizardCampusProbeText" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Style="{StaticResource DffLabel}" Text="校园 SSID（每行一个）" />
+                                <TextBox x:Name="WizardCampusSsidsText"
+                                         Height="72"
+                                         AcceptsReturn="True" />
+                            </StackPanel>
+                        </Grid>
+                        <Grid Margin="0,14,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="16" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource DffLabel}" Text="校园内部域名（每行一个）" />
+                                <TextBox x:Name="WizardDomainsText" Height="82" AcceptsReturn="True" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Style="{StaticResource DffLabel}" Text="校园 IPv4 网段（CIDR，每行一个）" />
+                                <TextBox x:Name="WizardCidrsText" Height="82" AcceptsReturn="True" />
+                            </StackPanel>
+                        </Grid>
+                        <TextBlock Margin="0,18,0,8"
+                                   FontSize="15"
+                                   FontWeight="SemiBold"
+                                   Text="服务签名的接口检测结果" />
+                        <DataGrid x:Name="WizardInterfacesGrid"
+                                  Height="210"
+                                  AutoGenerateColumns="False"
+                                  CanUserAddRows="False"
+                                  CanUserDeleteRows="False"
+                                  IsReadOnly="True"
+                                  SelectionChanged="OnInterfaceSelectionChanged"
+                                  SelectionMode="Single">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Width="*" Header="接口" Binding="{Binding FriendlyName}" />
+                                <DataGridTextColumn Width="125" Header="角色" Binding="{Binding Role}" />
+                                <DataGridTextColumn Width="100" Header="链路" Binding="{Binding LinkHealth}" />
+                                <DataGridTextColumn Width="100" Header="校园" Binding="{Binding CampusPresence}" />
+                                <DataGridTextColumn Width="100" Header="公网" Binding="{Binding PublicHealth}" />
+                                <DataGridCheckBoxColumn Width="85" Header="可确认" Binding="{Binding CanConfirmRole}" />
+                            </DataGrid.Columns>
+                        </DataGrid>
+                        <TextBlock Margin="0,8,0,0"
+                                   Foreground="{DynamicResource DffMutedTextBrush}"
+                                   Text="任何活动未知接口都必须先确认角色。接口记忆使用服务提供的脱敏指纹，不使用名称或物理类型猜测。"
+                                   TextWrapping="Wrap" />
+                        <WrapPanel Margin="0,10,0,0">
+                            <Button x:Name="RememberCampusButton"
+                                    Margin="0,0,8,8"
+                                    IsEnabled="False"
+                                    Click="OnRememberCampusClicked"
+                                    Content="记为校园"
+                                    Style="{StaticResource DffButton}" />
+                            <Button x:Name="RememberMobileButton"
+                                    Margin="0,0,8,8"
+                                    IsEnabled="False"
+                                    Click="OnRememberMobileClicked"
+                                    Content="记为手机出口"
+                                    Style="{StaticResource DffButton}" />
+                            <Button x:Name="RememberIgnoreButton"
+                                    Margin="0,0,8,8"
+                                    IsEnabled="False"
+                                    Click="OnRememberIgnoreClicked"
+                                    Content="忽略该接口"
+                                    Style="{StaticResource DffButton}" />
+                        </WrapPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <TabItem Header="4 加密 DNS 与启动">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="22">
+                        <TextBlock Style="{StaticResource DffLabel}" Text="DoH 预设（可自定义）" />
+                        <ComboBox x:Name="WizardDohPresetCombo"
+                                  SelectionChanged="OnDohPresetChanged"
+                                  DisplayMemberPath="DisplayName" />
+                        <TextBlock Margin="0,14,0,0" Style="{StaticResource DffLabel}" Text="显示名称" />
+                        <TextBox x:Name="WizardDohNameText" />
+                        <TextBlock Margin="0,14,0,0" Style="{StaticResource DffLabel}" Text="HTTPS 端点" />
+                        <TextBox x:Name="WizardDohEndpointText" />
+                        <TextBlock Margin="0,14,0,0" Style="{StaticResource DffLabel}" Text="TLS 主机名" />
+                        <TextBox x:Name="WizardDohHostText" />
+                        <TextBlock Margin="0,14,0,0" Style="{StaticResource DffLabel}" Text="Bootstrap IP（每行一个）" />
+                        <TextBox x:Name="WizardBootstrapText" Height="78" AcceptsReturn="True" />
+                        <CheckBox x:Name="WizardStartWithWindowsCheck"
+                                  Margin="0,18,0,0"
+                                  Content="登录 Windows 后自动启动 DuskFlowFence" />
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <TabItem Header="5 自检与结论">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="22">
+                        <WrapPanel>
+                            <Button Margin="0,0,8,8"
+                                    Click="OnRunSelfTestClicked"
+                                    Content="校验设置并运行完整自检"
+                                    Style="{StaticResource DffPrimaryButton}" />
+                            <Button Margin="0,0,8,8"
+                                    Click="OnRefreshClicked"
+                                    Content="刷新签名结果"
+                                    Style="{StaticResource DffButton}" />
+                        </WrapPanel>
+                        <TextBlock Margin="0,10,0,10"
+                                   Foreground="{DynamicResource DffMutedTextBrush}"
+                                   Text="自检包含代理 TCP、代理 UDP、外部 DNS、IPv6 与恢复能力。Unknown、Unavailable 或 Failed 都会阻止完成向导。"
+                                   TextWrapping="Wrap" />
+                        <ItemsControl x:Name="WizardChecksList">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Margin="0,0,0,8"
+                                            Padding="12"
+                                            Background="{DynamicResource DffCardBrush}"
+                                            BorderBrush="{DynamicResource DffBorderBrush}"
+                                            BorderThickness="1"
+                                            CornerRadius="7">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="180" />
+                                                <ColumnDefinition Width="110" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock FontWeight="SemiBold" Text="{Binding DisplayName}" />
+                                            <TextBlock Grid.Column="1" Text="{Binding State}" />
+                                            <TextBlock Grid.Column="2"
+                                                       Foreground="{DynamicResource DffMutedTextBrush}"
+                                                       Text="{Binding Reason}"
+                                                       TextWrapping="Wrap" />
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+        </TabControl>
+    </DockPanel>
+</Window>

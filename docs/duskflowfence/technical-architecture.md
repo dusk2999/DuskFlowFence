@@ -12,7 +12,7 @@
 | 状态 | 与产品需求基线配套 |
 | 日期 | 2026-07-13 |
 | 目标平台 | Windows 11 x64 |
-| 许可证 | GPL-3.0 |
+| 许可证 | GPL-3.0-only |
 
 本文档只实现本轮确认的 DuskFlowFence 需求，不继承仓库中既有 RoutePilot 方案。产品行为以 product-requirements.md 为准；本文档负责说明如何实现这些行为、哪些安全不变量不能被打破，以及哪些技术验证是发布前置条件。
 
@@ -559,7 +559,7 @@ CampusPublicHealth 失效但 CampusPresence 仍为真时：
 
 ### 14.1 支持矩阵
 
-首版只支持经过回归测试的 v2rayN 7.x 版本和标准 TUN 拓扑。7.21.2 是首个兼容性候选基线，因为该系列在 Windows TUN 中加入了绑定接口能力；最终安装包使用 allowlist，而不是简单比较“版本大于等于”。
+首版只支持经过回归测试的 v2rayN 7.x 版本和标准 TUN 拓扑。当前精确兼容基线为 v2rayN 7.23.4；最终安装包使用 allowlist，而不是简单比较“版本大于等于”。
 
 每个 allowlist 项记录：
 
@@ -629,6 +629,8 @@ DuskFlowFence 不修改：
 6. 确认新核心 PID、命令行、配置哈希和监听状态；
 7. 执行手机接口定向验证；
 8. 才进入 Protected。
+
+每次批准还建立两层与 Service 同寿命的约束：Service 在发送批准前把已认证的 CoreShim 放入 `KILL_ON_JOB_CLOSE` Job Object，实际核心作为非 breakaway 子进程继承该 Job；批准命名管道在核心完整寿命内保持打开，管道断开会取消 CoreShim 自己的子 Job。这样 Service 停止或崩溃时，代理核心不会在动态 WFP 对象消失后继续独立运行。Job 绑定失败、批准管道名称被预占或寿命信号丢失都按失败关闭处理。
 
 不得用文件监视器“看到 config.json 后尽快修改”作为安全机制，因为文件事件与核心启动之间存在竞态。也不得用 UI Automation 点击 v2rayN 菜单作为发布方案。
 
@@ -786,6 +788,8 @@ Service 使用 FWPM_SESSION_FLAG_DYNAMIC 打开 WFP 会话，在专用 provider 
 
 - ALE_APP_ID；
 - IP_LOCAL_INTERFACE；
+- IP_NEXTHOP_INTERFACE；
+- IP_LOCAL_ADDRESS；
 - IP_REMOTE_ADDRESS；
 - IP_REMOTE_PORT；
 - IP_PROTOCOL；
@@ -797,7 +801,9 @@ Service 使用 FWPM_SESSION_FLAG_DYNAMIC 打开 WFP 会话，在专用 provider 
 
 #### CoreCampusGuard
 
-在没有 CampusOverride 时，阻断受保护 xray、sing-box 及其已识别子核心从所有 CampusInterfaces 发起 IPv4 和 IPv6 外部连接。回环流量不匹配校园接口，因此仍可访问 Direct Relay 和 DNS Broker。
+对受保护 xray、sing-box 及其已识别子核心先安装接口无关的 IPv4/IPv6 默认阻断，再只为策略当前选中的出口创建更高权重的精确放行。每条放行必须同时匹配核心应用身份、与源地址关联的本地接口 LUID、观测时的精确本地源地址，以及实际出站的 next-hop 接口 LUID；普通状态四项只允许 SelectedMobileInterface，CampusOverride 只允许本次授权对应的 SelectedCampusInterface。源地址、角色或实际下一跳变化时，旧放行不匹配并自动落入默认阻断。这样即使 Windows 启用了 weak-host send，也不能持有手机源地址却从校园下一跳外发。
+
+在守卫提交前预枚举 v2rayN 标准目录中已存在的 Xray 与 sing-box 核心，并同时保护 journal 记录的 CoreShim 槽位和真实核心备份。这样核心类型切换不需要等待进程轮询后才获得第一条阻断规则。核心放行权重低于全局 DNS 和 IPv6 敏感阻断，不能借通用出口放行绕过这些规则；回环流量不匹配物理出口条件，因此仍可访问 Direct Relay 和 DNS Broker。
 
 这是 INV-01 的主要 WFP 保证。
 
@@ -814,7 +820,7 @@ Service 使用 FWPM_SESSION_FLAG_DYNAMIC 打开 WFP 会话，在专用 provider 
 #### DnsBrokerGuard
 
 - 允许 DNS Broker 经校园访问明确的校园 DNS 地址；
-- 阻断 DNS Broker 经校园访问其他地址；
+- 未授权时阻断 DNS Broker 经校园访问其他地址；临时授权时也只按配置的精确加密 DNS 端点放行，不产生任意地址放行；
 - 允许它经 SelectedMobileInterface 访问 DoH 和手机引导 DNS；
 - 无手机未授权时不创建外部允许规则。
 
@@ -826,13 +832,17 @@ CampusOverride 是唯一可以放宽校园 IPv6 的状态。该规则不能只�
 
 #### GlobalCampusDnsGuard
 
-在没有 CampusOverride 时，对所有应用阻断从 CampusInterfaces 发往外部的 UDP/TCP 53、TCP 853，以及用户配置或内置已知 DoH 端点。更高权重只允许 DNS Broker 访问明确的校园 DNS 地址。
+无论是否处于 CampusOverride，都对所有应用阻断从 CampusInterfaces 发出的 UDP/TCP 53、TCP 853，以及用户配置或内置已知 DoH 端点。更高权重只允许 DNS Broker 访问明确的校园 DNS 地址；CampusOverride 期间再仅为 DNS Broker 增加配置中精确加密 DNS 端点的放行。核心的通用校园出口许可权重低于这些 DNS 阻断，不能覆盖它们。
 
 该规则与 DNS Broker 的分类共同工作：Broker 负责把合法查询送到正确出口，全局规则负责阻止应用绕过 Broker 后回落校园。
 
 #### ServiceProbeGuard
 
-服务健康探测只能访问配置的探测端点，并显式绑定待测接口。探测规则不得成为通用外发通道。
+服务不使用用户配置的 External DoH 端点做公网健康探测，也不为该端点创建校园侧放行。Windows 11 的每接口公网健康只读取 `GetNetworkConnectivityHintForInterface` 返回的 NCSI connectivity hint；`InternetAccess` 需要连续两次观测才恢复为健康，API 错误、未知值和启动窗口均保持 Unknown，受限网络立即视为不健康。
+
+唯一主动的接口角色探测是显式绑定待测接口、发往校园检测 IPv4 的 ICMP。ServiceProbeGuard 对活动物理接口上的 Service TCP/UDP 保持零端点放行，回环、TUN 和虚拟接口不进入该组，避免把本机 core 验证误阻断。服务每 5 秒进行一次只读协调，作为 NCSI 恢复滞回、节点健康变化及丢失系统通知的兜底；运行指纹未变化时只刷新健康状态和发布状态，不终止或重建核心与 helper。
+
+系统网络通知到达时，服务重新计算只包含活动物理出口候选的拓扑指纹：接口 StableId、GUID/LUID、介质、链路、SSID、MAC、unicast、网关和默认路由均参与计算，已知虚拟接口和受管 TUN 被排除。只有该物理指纹变化或无法可靠读取时才进入保守路径，先安装接口无关的紧急守卫，再重新观测；仅受管 TUN 地址或进程重启引起的通知只排队普通观察，不能递增环境代次或反过来终止正在执行的安全重配置。Wi-Fi 从手机热点切到 `aygxy`，以及有线/USB 共享地址、网关或链路变化，都必须被判定为物理拓扑变化。
 
 ### 17.4 既有连接
 
@@ -932,7 +942,7 @@ v1 不使用 route -p，不永久修改接口跃点，不删除用户路由。
 - 后续失败保持恢复提示；
 - 非正常终止也执行恢复动作。
 
-动态 WFP 对象会随原服务会话消失；Job Object 终止 Relay 和 DNS Broker。重启后的服务发现未完成事务日志时，只执行恢复，不自动重新保护。
+动态 WFP 对象会随原服务会话消失；Service 持有的 Job Object 同时终止 Relay、DNS Broker、CoreShim 及其实际核心，批准管道断开是核心侧第二道终止信号。子进程 Job 只在恢复完成后的第一次子进程启动时惰性创建；空的恢复清理不得调用 Job API，以免 Job 创建故障抢在 journal 恢复之前终止服务。重启后的服务发现未完成事务日志时，先仅依据 durable journal 安装接口无关的恢复守卫并完成恢复，不在恢复前捕获网络或 v2rayN 运行事实，也不自动重新保护。
 
 DNS 和运行配置等用户态修改不能像动态 WFP 对象一样在进程死亡瞬间自动撤销，因此可能存在服务重启前的短暂网络不可用。发布测试必须测量并限制恢复时间。
 
@@ -940,7 +950,7 @@ DNS 和运行配置等用户态修改不能像动态 WFP 对象一样在进程�
 
 ### 19.5 系统重启
 
-恢复日志位于 ProgramData。开机时服务在任何保护逻辑之前：
+恢复日志位于 ProgramData。服务使用禁用默认配置源的空 Host 构建器启动；在 durable recovery 完成前不读取 `appsettings*.json`、用户机密、环境变量或命令行配置。因此部署目录中的可选配置损坏或被篡改，不能阻止基线恢复。开机时服务在任何保护逻辑之前：
 
 1. 检查不完整事务；
 2. 恢复 DNS 和非持久配置；
@@ -1090,13 +1100,17 @@ UI 不自行推断“已安全”。
 安装器负责：
 
 - 检查 Windows 11 x64；
-- 安装自包含应用文件；
+- 固定安装到 64 位 `Program Files\DuskFlowFence`，不显示可选目录；
+- 安装自包含应用文件，显式授予 System/Administrators 完全控制；
+- 注册 LocalSystem 服务前递归验证安装树 owner、ACL 和重解析点，普通用户可写或任一路径是 reparse point 时 fail closed；
 - 创建 Windows 服务；
 - 设置服务恢复；
 - 写入防篡改 ACL；
 - 注册开机服务和可选登录启动 UI；
 - 不预先创建长期 WFP 允许规则；
 - 不启用保护，等待首次向导。
+
+服务启动的安装屏障不只等待 SCM `Running`。durable recovery 完成后，只有成功占有受信 IPC `FirstPipeInstance` 才能原子发布受 ACL 保护的 readiness marker；标记包含进程 instance、PID、启动时间、版本和 clean recovery 状态。Maintenance 要求标记与 SCM 当前 PID+启动时间匹配，且该进程身份连续保持 Running 至少 3 秒；旧标记、PID 复用、启动崩溃或 IPC 被抢占都不能通过。
 
 ### 23.2 升级
 
@@ -1128,8 +1142,9 @@ UI 不自行推断“已安全”。
 - 默认只提示；
 - 用户可忽略任意版本；
 - 不强制更新；
-- 下载后验证 SHA-256 和发布清单；
-- 未签名安装包继续显示 Windows 风险说明；
+- 下载时验证 GitHub Releases 发布元数据中的资产名、大小与 SHA-256 digest；
+- 正式构建还通过 Windows `WinVerifyTrust` 验证 Authenticode 信任链，并用固定时间比较叶证书 SPKI SHA-256 与候选构建时嵌入的签名者 pin；
+- 启动安装程序前再次验证同一文件；本地验证构建不包含更新源或签名者 pin，因此更新入口保持禁用；
 - 不以关闭保护为代价静默安装。
 
 ## 24. 威胁模型
@@ -1211,6 +1226,10 @@ UI 不自行推断“已安全”。
 - 退出后基线恢复。
 
 不能只用公网“我的 IP”网页作为验收证据。
+
+正式证据由同一冻结候选工具同时生成两条相互独立的证明链：PktMon 的 ETL/按物理 component 分离的 PCAPNG，以及 Service 从受 ACL 保护的 ProgramData ledger 导出的 `service-evidence.json`。Service 证据必须包含连续的 Begin/Probe/End command cursor、候选 payload 摘要、capture run、策略 generation、精确进程 PID/StartedAt/映像哈希、真实 App IPC 回执与六类主动探针。阻断态只有在 SOCKS CONNECT 或 UDP 数据报已经交给受管 core、但没有校园源外层套接字时，才能记为 `AttemptedUnderBlockingPolicy`；本地监听器缺失、错误 SOCKS 端点或节点故障一律失败。发布治理随后还要用冻结分析器重放 PCAP，确认同一时间窗内校园侧禁止目标为零。
+
+`service-restart-journal-first` 额外把 command cursor 当作持久化 canary：Begin 与重启前 Probe 由旧 Service PID 接收，重启后 Probe 和 End 必须由新 PID 继续接受，序号不可重置、跳号或复用不同哈希；最终 cursor 必须精确落在 End。这样服务重启后的新策略不能用一份与重启前无关的 ledger 冒充连续验收。
 
 ### 25.5 故障注入
 
@@ -1314,7 +1333,7 @@ UI 不自行推断“已安全”。
 ### Phase 1：网络事实与策略
 
 - 接口枚举和角色分类；
-- 定向健康探测；
+- 定向校园 ICMP 探测、每接口 NCSI 健康提示和周期协调；
 - 纯状态机；
 - 多手机出口选择；
 - 未知网卡记忆；
@@ -1343,7 +1362,7 @@ UI 不自行推断“已安全”。
 - GitHub Releases 更新；
 - x64 自包含构建；
 - 全部 AT 场景；
-- GPL-3.0 与源代码发布；
+- GPL-3.0-only 与源代码发布；
 - 真实校园和手机组合测试。
 
 ## 29. 风险清单
@@ -1360,7 +1379,7 @@ UI 不自行推断“已安全”。
 | v2rayN 更新改变 schema | 补丁错误 | 精确 allowlist、schema 指纹、拒绝猜测 |
 | 第三方同时改 DNS | 回滚覆盖用户修改 | Baseline/Applied/Current 三方恢复 |
 | 未知应用内嵌 DoH | 可能经 direct 校园 | 明确边界、已知端点表、允许用户补充 |
-| 未签名安装包 | SmartScreen 警告 | 校验和、可复现构建、发布说明；后续可选代码签名 |
+| 正式签名或时间戳缺失 | 无法证明更新资产身份 | 候选构建强制签名全部产品二进制、安装器与卸载器；WinVerifyTrust、SPKI pin 和时间戳任一失败都阻止候选或更新 |
 
 ## 30. 架构决策记录
 
