@@ -12,6 +12,6 @@
     <Product>DuskFlowFence</Product>
     <Authors>DuskFlowFence contributors</Authors>
     <Copyright>DuskFlowFence contributors</Copyright>
-    <PackageLicenseExpression>GPL-3.0-only</PackageLicenseExpression>
+    <PackageLicenseExpression>AGPL-3.0-only</PackageLicenseExpression>
   </PropertyGroup>
 </Project>

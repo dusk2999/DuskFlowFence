@@ -144,4 +144,4 @@ Windows `WinVerifyTrust` 信任链，以及与构建时固定值一致的叶证�
 
 DuskFlowFence 旨在防止流量意外回落到错误出口，不承诺抵抗具有管理员或内核权限
 的终端管理软件、校园 DPI、任意第三方内嵌 DoH 或恶意管理员。项目采用
-GNU GPL-3.0-only；安全问题请按根目录 `SECURITY.md` 中的方式报告。
+GNU AGPL-3.0-only；安全问题请按根目录 `SECURITY.md` 中的方式报告。

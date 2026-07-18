@@ -90,4 +90,4 @@ pwsh -NoProfile -File scripts/Build-Release.ps1 `
 
 ## 许可证与关系说明
 
-本项目采用 GNU GPL-3.0-only。DuskFlowFence 与既有 FlowFence 研究项目、v2rayN、Xray 和 sing-box 均无隶属关系。
+本项目采用 GNU AGPL-3.0-only。DuskFlowFence 与既有 FlowFence 研究项目、v2rayN、Xray 和 sing-box 均无隶属关系。

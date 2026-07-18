@@ -291,7 +291,7 @@ try {
         schemaVersion = 1
         product = 'DuskFlowFence'
         version = $Version
-        license = 'GPL-3.0-only'
+        license = 'AGPL-3.0-only'
         buildKind = 'local-validation'
         publishable = $false
         updateFeedEnabled = $false

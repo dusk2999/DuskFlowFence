@@ -642,7 +642,7 @@ if ($failures.Count -eq 0) {
     Assert-Match $localValidationScript 'updateFeedEnabled\s*=\s*\$false' 'Local validation manifest must explicitly disable the update feed.'
     Assert-Match $localValidationScript 'publishable\s*=\s*\$false' 'Local validation manifest must explicitly reject publication.'
     Assert-NotMatch $localValidationScript 'DuskFlowFenceRepositoryOwner|DuskFlowFenceRepositoryName' 'Local validation builds must not inject GitHub update-feed metadata.'
-    Assert-Match $buildProperties '<PackageLicenseExpression>GPL-3\.0-only</PackageLicenseExpression>' 'Project license must remain GPL-3.0-only.'
+    Assert-Match $buildProperties '<PackageLicenseExpression>AGPL-3\.0-only</PackageLicenseExpression>' 'Project license must remain AGPL-3.0-only.'
     foreach ($licenseDocument in @(
             $readmePath,
             $thirdPartyPath,
@@ -651,7 +651,7 @@ if ($failures.Count -eq 0) {
             (Join-Path $repositoryRoot 'docs\duskflowfence\technical-architecture.md'),
             (Join-Path $repositoryRoot 'installer\README.md'))) {
         $licenseText = Get-Content -LiteralPath $licenseDocument -Raw
-        Assert-NotMatch $licenseText 'GPL-3\.0(?!-only)|\bGPL\b(?!-3\.0-only)' "License wording must be GPL-3.0-only in $licenseDocument."
+        Assert-NotMatch $licenseText 'AGPL-3\.0(?!-only)|\bAGPL\b(?!-3\.0-only)' "License wording must be AGPL-3.0-only in $licenseDocument."
     }
     foreach ($markdown in Get-ChildItem -LiteralPath $repositoryRoot -Recurse -File `
             -Filter '*.md' | Where-Object {
@@ -990,7 +990,7 @@ if (-not [string]::IsNullOrWhiteSpace($ReleaseDirectory)) {
                 (Get-DuskFlowFenceRequiredBoolean `
                         $releaseManifest 'portable' 'formal release manifest') -or
                 (Get-DuskFlowFenceRequiredString `
-                        $releaseManifest 'license' 'formal release manifest') -cne 'GPL-3.0-only' -or
+                        $releaseManifest 'license' 'formal release manifest') -cne 'AGPL-3.0-only' -or
                 (Get-DuskFlowFenceRequiredString `
                         $releaseManifest 'sdkVersion' 'formal release manifest') -cne
                     $DuskFlowFenceRequiredSdkVersion -or
@@ -1192,7 +1192,7 @@ if (-not [string]::IsNullOrWhiteSpace($LocalValidationDirectory)) {
                 $localManifest.arm64 -ne $false -or
                 $localManifest.windowsX64AssetName -ne $localAssetName -or
                 $localManifest.signingStatus -ne 'unsigned-local-validation' -or
-                $localManifest.license -ne 'GPL-3.0-only' -or
+                $localManifest.license -ne 'AGPL-3.0-only' -or
                 $localManifest.sdkVersion -ne $DuskFlowFenceRequiredSdkVersion -or
                 $localManifest.runtimePacks.'Microsoft.NETCore.App' -ne
                     $DuskFlowFenceApprovedRuntimePackVersion -or
