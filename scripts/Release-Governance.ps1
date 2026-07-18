@@ -3193,7 +3193,7 @@ function Assert-DuskFlowFenceCandidateManifest {
     if ((Get-DuskFlowFenceRequiredInteger $manifest 'schemaVersion' 'candidate manifest') -ne 2 -or
         (Get-DuskFlowFenceRequiredString $manifest 'product' 'candidate manifest') -cne 'DuskFlowFence' -or
         (Get-DuskFlowFenceRequiredString $manifest 'version' 'candidate manifest') -cne $Version -or
-        (Get-DuskFlowFenceRequiredString $manifest 'license' 'candidate manifest') -cne 'GPL-3.0-only' -or
+        (Get-DuskFlowFenceRequiredString $manifest 'license' 'candidate manifest') -cne 'AGPL-3.0-only' -or
         (Get-DuskFlowFenceRequiredString $manifest 'buildKind' 'candidate manifest') -cne 'release-candidate' -or
         (Get-DuskFlowFenceRequiredBoolean $manifest 'publishable' 'candidate manifest') -or
         -not (Get-DuskFlowFenceRequiredBoolean $manifest 'updateFeedEnabled' 'candidate manifest') -or

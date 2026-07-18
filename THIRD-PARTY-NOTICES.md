@@ -1,6 +1,6 @@
 # Third-party notices
 
-DuskFlowFence is licensed under GNU GPL-3.0-only. This file records build tools
+DuskFlowFence is licensed under GNU AGPL-3.0-only. This file records build tools
 and redistributable dependencies. The corresponding redistributable license
 texts are included as `THIRD-PARTY-LICENSE-DOTNET-MIT.txt` and
 `THIRD-PARTY-LICENSE-INNO-SETUP.txt` in the source tree, installed application,

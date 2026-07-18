@@ -8,7 +8,7 @@ then verified by SHA-256 and Authenticode before use.
 
 WiX 7.0.0 was evaluated because it is the current WiX release as of July 2026.
 Its binary distribution requires explicit acceptance of the WiX 7 OSMF EULA,
-so it is not part of the unattended GPL-3.0-only release pipeline. WiX 6 is also subject
+so it is not part of the unattended AGPL-3.0-only release pipeline. WiX 6 is also subject
 to OSMF terms, while WiX 5 and WiX 3 are outside their public security-support
 windows. The release build therefore does not silently accept or pass a WiX
 EULA property.
